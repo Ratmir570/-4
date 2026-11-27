@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>F1 Hub — Портал Формулы 1</title>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #101014;
+            --bg-card: #18181f;
+            --f1-red: #e10600;
+            --text-main: #ffffff;
+            --text-muted: #94949e;
+            --border-color: #2a2a35;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            line-height: 1.5;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, .logo {
+            font-family: 'Russo One', sans-serif;
+            letter-spacing: 0.5px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 16px;
+        }
+
+        header {
+            background-color: rgba(16, 16, 20, 0.95);
+            border-bottom: 2px solid var(--f1-red);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .header-inner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 64px;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            color: var(--text-main);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logo span {
+            color: var(--f1-red);
+        }
+
+        .burger-btn {
+            background: none;
+            border: none;
+            color: var(--text-main);
+            font-size: 1.8rem;
+            cursor: pointer;
+            padding: 8px;
+            display: block;
+        }
+
+        .nav-menu {
+            position: fixed;
+            top: 64px;
+            left: -100%;
+            width: 100%;
+            height: calc(100vh - 64px);
+            background-color: var(--bg-dark);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 32px;
+            transition: left 0.3s ease;
+        }
+
+        .nav-menu.active {
+            left: 0;
+        }
+
+        .nav-menu a {
+            color: var(--text-main);
+            text-decoration: none;
+            font-size: 1.4rem;
+            font-weight: 600;
+            transition: color 0.2s;
+        }
+
+        .nav-menu a:hover {
+            color: var(--f1-red);
+        }
+
+        .hero {
+            padding: 48px 0;
+            background: linear-gradient(135deg, #2b0707 0%, var(--bg-dark) 75%);
+            border-bottom: 1px solid var(--border-color);
+            text-align: center;
+        }
+
+        .badge {
+            display: inline-block;
+            background-color: rgba(225, 6, 0, 0.2);
+            color: #ff4d47;
+            border: 1px solid var(--f1-red);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .hero h1 {
+            font-size: 2rem;
+            line-height: 1.2;
+            margin-bottom: 16px;
+        }
+
+        .hero p {
+            color: var(--text-muted);
+            font-size: 1rem;
+            max-width: 600px;
+            margin: 0 auto 28px;
+        }
+
+        .btn {
+            display: inline-block;
+            background-color: var(--f1-red);
+            color: white;
+            text-decoration: none;
+            padding: 14px 28px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 1rem;
+            transition: transform 0.2s, background-color 0.2s;
+        }
+
+        .btn:hover {
+            background-color: #ff1e17;
+        }
+
+        section {
+            padding: 48px 0;
+        }
+
+        .section-title {
+            font-size: 1.6rem;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .section-title::before {
+            content: '';
+            display: block;
+            width: 6px;
+            height: 28px;
+            background-color: var(--f1-red);
+            border-radius: 3px;
+        }
+
+        .teams-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+
+        .team-card {
+            background-color: var(--bg-card);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid var(--border-color);
+            border-top-width: 4px;
+        }
+
+        .team-card h3 {
+            font-size: 1.3rem;
+            margin-bottom: 6px;
+        }
+
+        .team-engine {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-bottom: 16px;
+        }
+
+        .drivers-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            border-top: 1px solid var(--border-color);
+            padding-top: 12px;
+        }
+
+        .driver-item {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.95rem;
+        }
+
+        .driver-num {
+            font-family: 'Russo One', sans-serif;
+            color: var(--text-muted);
+        }
+
+        .ferrari { border-top-color: #e8002d; }
+        .mclaren { border-top-color: #ff8000; }
+        .redbull { border-top-color: #3671c6; }
+        .mercedes { border-top-color: #27f4d2; }
+
+        .standings-table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: var(--bg-card);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .standings-table th, .standings-table td {
+            padding: 14px 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .standings-table th {
+            background-color: #20202a;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+        }
+
+        .team-dot {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .col-team {
+            display: none;
+        }
+
+        .points {
+            font-family: 'Russo One', sans-serif;
+            text-align: right !important;
+        }
+
+        .calendar-list {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .race-item {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .race-date {
+            background-color: #252530;
+            padding: 8px 12px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+            min-width: 75px;
+        }
+
+        .race-info {
+            flex-grow: 1;
+            padding: 0 14px;
+        }
+
+        .race-country {
+            font-weight: 700;
+            font-size: 1.05rem;
+        }
+
+        .race-track {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        footer {
+            text-align: center;
+            padding: 32px 16px;
+            border-top: 1px solid var(--border-color);
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        @media (min-width: 600px) {
+            .teams-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .col-team {
+                display: table-cell;
+            }
+            .hero h1 {
+                font-size: 2.8rem;
+            }
+        }
+
+        @media (min-width: 900px) {
+            .burger-btn {
+                display: none;
+            }
+            .nav-menu {
+                position: static;
+                height: auto;
+                width: auto;
+                flex-direction: row;
+                background: none;
+                gap: 28px;
+            }
+            .nav-menu a {
+                font-size: 1rem;
+            }
+            .teams-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            .calendar-list {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .hero {
+                padding: 80px 0;
+            }
+            .hero h1 {
+                font-size: 3.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="container header-inner">
+            <a href="#" class="logo">F1<span>HUB</span></a>
+            <button class="burger-btn" id="burgerBtn" aria-label="Меню">☰</button>
+            <nav class="nav-menu" id="navMenu">
+                <a href="#teams">Команды</a>
+                <a href="#standings">Зачёт пилотов</a>
+                <a href="#calendar">Календарь</a>
+            </nav>
+        </div>
+    </header>
+
+    <section class="hero">
+        <div class="container">
+            <span class="badge">СЕЗОН В РАЗГАРЕ</span>
+            <h1>КОРОЛЕВСКИЕ ГОНКИ НА ЛЮБОМ ЭКРАНЕ</h1>
+            <p>Следите за главными командами, очками пилотов и расписанием ближайших Гран-при в удобном мобильном формате.</p>
+            <a href="#calendar" class="btn">Расписание гонок</a>
+         </div>
+    </section>
+
+    <section id="teams">
+        <div class="container">
+            <h2 class="section-title">Топ-команды</h2>
+            <div class="teams-grid">
+                <div class="team-card mclaren">
+                    <h3>McLaren</h3>
+                    <div class="team-engine">Двигатель: Mercedes</div>
+                    <div class="drivers-list">
+                        <div class="driver-item"><span>Ландо Норрис</span><span class="driver-num">#4</span></div>
+                        <div class="driver-item"><span>Оскар Пиастри</span><span class="driver-num">#81</span></div>
+                    </div>
+                </div>
+
+                <div class="team-card ferrari">
+                    <h3>Ferrari</h3>
+                    <div class="team-engine">Двигатель: Ferrari</div>
+                    <div class="drivers-list">
+                        <div class="driver-item"><span>Шарль Леклер</span><span class="driver-num">#16</span></div>
+                        <div class="driver-item"><span>Льюис Хэмилтон</span><span class="driver-num">#44</span></div>
+                    </div>
+                </div>
+
+                <div class="team-card redbull">
+                    <h3>Red Bull Racing</h3>
+                    <div class="team-engine">Двигатель: Honda RBPT</div>
+                    <div class="drivers-list">
+                        <div class="driver-item"><span>Макс Ферстаппен</span><span class="driver-num">#1</span></div>
+                        <div class="driver-item"><span>Лиам Лоусон</span><span class="driver-num">#30</span></div>
+                    </div>
+                </div>
+
+                <div class="team-card mercedes">
+                    <h3>Mercedes</h3>
+                    <div class="team-engine">Двигатель: Mercedes</div>
+                    <div class="drivers-list">
+                        <div class="driver-item"><span>Джордж Расселл</span><span class="driver-num">#63</span></div>
+                        <div class="driver-item"><span>Кими Антонелли</span><span class="driver-num">#12</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="standings">
+        <div class="container">
+            <h2 class="section-title">Личный зачёт</h2>
+            <table class="standings-table">
+                <thead>
+                    <tr>
+                        <th>Поз</th>
+                        <th>Пилот</th>
+                        <th class="col-team">Команда</th>
+                        <th style="text-align: right;">Очки</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>1</strong></td>
+                        <td><span class="team-dot" style="background: #ff8000;"></span>Л. Норрис</td>
+                        <td class="col-team">McLaren</td>
+                        <td class="points">342</td>
+                    </tr>
+                    <tr>
+                        <td><strong>2</strong></td>
+                        <td><span class="team-dot" style="background: #3671c6;"></span>М. Ферстаппен</td>
+                        <td class="col-team">Red Bull</td>
+                        <td class="points">338</td>
+                    </tr>
+                    <tr>
+                        <td><strong>3</strong></td>
+                        <td><span class="team-dot" style="background: #e8002d;"></span>Ш. Леклер</td>
+                        <td class="col-team">Ferrari</td>
+                        <td class="points">310</td>
+                    </tr>
+                    <tr>
+                        <td><strong>4</strong></td>
+                        <td><span class="team-dot" style="background: #e8002d;"></span>Л. Хэмилтон</td>
+                        <td class="col-team">Ferrari</td>
+                        <td class="points">285</td>
+                    </tr>
+                    <tr>
+                        <td><strong>5</strong></td>
+                        <td><span class="team-dot" style="background: #ff8000;"></span>О. Пиастри</td>
+                        <td class="col-team">McLaren</td>
+                        <td class="points">274</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section id="calendar">
+        <div class="container">
+            <h2 class="section-title">Ближайшие этапы</h2>
+            <div class="calendar-list">
+                <div class="race-item">
+                    <div class="race-date">29 НОЯ</div>
+                    <div class="race-info">
+                        <div class="race-country">🇶🇦 Гран-при Катара</div>
+                        <div class="race-track">Международный автодром Лусаил</div>
+                    </div>
+                </div>
+                <div class="race-item">
+                    <div class="race-date">06 ДЕК</div>
+                    <div class="race-info">
+                        <div class="race-country">🇦🇪 Гран-при Абу-Даби</div>
+                        <div class="race-track">Трасса Яс Марина</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <p>© 2026 F1 HUB. Учебный адаптивный проект.</p>
+        </div>
+    </footer>
+
+    <script>
+        const burgerBtn = document.getElementById('burgerBtn');
+        const navMenu = document.getElementById('navMenu');
+        const navLinks = navMenu.querySelectorAll('a');
+
+        burgerBtn.addEventListener('click', () => {
+            navMenu.classList.toggle('active');
+            burgerBtn.textContent = navMenu.classList.contains('active') ? '✕' : '☰';
+        });
+
+        navLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                navMenu.classList.remove('active');
+                burgerBtn.textContent = '☰';
+            });
+        });
+    </script>
+</body>
+</html>
